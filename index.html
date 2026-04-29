@@ -1,105 +1,576 @@
----
-layout: default
----
-<div class="search-container">
-  <input type="text" id="search-input" placeholder="search blog posts..." style="width: 90%;
-    height: 35px;
-    color: #333;
-    background-color: rgba(227,231,236,.2);
-    line-height: 35px;
-    margin-top: 20px;
-    padding:10px 16px;
-    border: 1px solid #c0c0c0;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 17px;
-    outline: none;
-    box-sizing: border-box;
-    box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6);">
-  <ul id="results-container"></ul>
-</div>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forlives - Developer Portfolio</title>
+  <meta name="description" content="Full-stack developer & AI researcher. Network security, quantitative trading, AIGC, and more.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --bg-card: #111113;
+      --bg-card-hover: #1a1a1d;
+      --border: #222225;
+      --border-hover: #333338;
+      --text: #ededef;
+      --text-secondary: #8b8b8e;
+      --text-dim: #5c5c5f;
+      --accent: #3b82f6;
+      --accent-dim: #1d4ed8;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --red: #ef4444;
+    }
 
-<!--script src="https://unpkg.com/simple-jekyll-search/dest/simple-jekyll-search.min.js"></script-->
-<script src="{{ site.baseurl }}/js/simple-jekyll-search.min.js"></script>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 80px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 40px;
+    }
+
+    .header-left h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header-left .tagline {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .header-left .bio {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      max-width: 500px;
+      line-height: 1.7;
+    }
+
+    .header-links {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .header-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .header-links a:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+      background: var(--bg-card);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      min-width: 240px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 16px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .stat-item .num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-item .label {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Filter */
+    .filter-section {
+      padding: 32px 0 24px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 16px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Projects Grid */
+    .projects-section {
+      padding: 32px 0 80px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.25s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .project-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .project-visibility {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .project-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .project-card .desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+      margin-bottom: 16px;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    .tag-python { background: #3b82f620; color: #60a5fa; }
+    .tag-typescript { background: #3b82f620; color: #60a5fa; }
+    .tag-nextjs { background: #ffffff15; color: #d4d4d8; }
+    .tag-react { background: #06b6d420; color: #22d3ee; }
+    .tag-pytorch { background: #ef444420; color: #f87171; }
+    .tag-threejs { background: #22c55e20; color: #4ade80; }
+    .tag-fastapi { background: #22c55e20; color: #4ade80; }
+    .tag-latex { background: #a855f720; color: #c084fc; }
+    .tag-docker { background: #3b82f620; color: #60a5fa; }
+    .tag-supabase { background: #22c55e20; color: #4ade80; }
+    .tag-binance { background: #f59e0b20; color: #fbbf24; }
+    .tag-tailwind { background: #06b6d420; color: #22d3ee; }
+    .tag-go { background: #06b6d420; color: #22d3ee; }
+    .tag-llm { background: #a855f720; color: #c084fc; }
+    .tag-webgl { background: #ec489920; color: #f472b6; }
+    .tag-default { background: #ffffff10; color: #a1a1aa; }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .project-meta svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header { padding: 48px 0 40px; }
+      .header-content { flex-direction: column; }
+      .header-left h1 { font-size: 1.8rem; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); width: 100%; }
+      .projects-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>Forlives</h1>
+        <p class="tagline">Full-Stack Developer & AI Researcher</p>
+        <p class="bio">
+          Graduate student researching malicious network traffic detection.
+          Building AI-powered tools, quantitative trading systems, and full-stack applications.
+        </p>
+        <div class="header-links">
+          <a href="https://github.com/Forlives" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            GitHub
+          </a>
+          <a href="mailto:21haoshaonian@gmail.com">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="num" style="color: var(--accent)">50+</div>
+          <div class="label">Repos</div>
+        </div>
+        <div class="stat-item">
+          <div class="num" style="color: var(--green)">12</div>
+          <div class="label">Showcase</div>
+        </div>
+        <div class="stat-item">
+          <div class="num" style="color: var(--purple)">5</div>
+          <div class="label">Domains</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="filter-section">
+  <div class="container">
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="research">🎓 Research</button>
+      <button class="filter-btn" data-filter="ai">🤖 AI / AIGC</button>
+      <button class="filter-btn" data-filter="quant">📈 Quant</button>
+      <button class="filter-btn" data-filter="tools">🛠️ Tools</button>
+      <button class="filter-btn" data-filter="apps">📱 Apps</button>
+      <button class="filter-btn" data-filter="games">🎮 Games</button>
+    </div>
+  </div>
+</section>
+
+<section class="projects-section">
+  <div class="container">
+    <div class="projects-grid" id="projects-grid">
+      <!-- Projects injected by JS -->
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Built with ☕ · © 2026 Forlives</p>
+  </div>
+</footer>
 
 <script>
-	window.simpleJekyllSearch = new SimpleJekyllSearch({
-	searchInput: document.getElementById('search-input'),
-	resultsContainer: document.getElementById('results-container'),
-	json: '{{ site.baseurl }}/search.json',
-	searchResultTemplate: '<li><a href="{url}?query={query}" title="{desc}">{title}</a></li>',
-	noResultsText: 'No results found',
-	limit: 10,
-	fuzzy: false,
-	exclude: ['Welcome']
-  })
-</script>
- 
-{% if site.posts.size == 0 %}
-  <h2>No post found</h2>
-{% endif %}
+const projects = [
+  {
+    name: "RAC-ET",
+    fullName: "rac-et-paper",
+    desc: "Retrieval-Augmented Few-Shot Encrypted Traffic Classification. State-of-the-art results on CIC-IDS2017, CSTNET-TLS1.3, and IoT-23 datasets.",
+    category: "research",
+    icon: "🔬",
+    iconBg: "#a855f720",
+    tags: [["Python", "python"], ["PyTorch", "pytorch"], ["LaTeX", "latex"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/rac-et-paper"
+  },
+  {
+    name: "ET-BERT Paper",
+    fullName: "etbert-paper",
+    desc: "ET-BERT: Pre-trained model for encrypted traffic classification. First paper with code, experiments, and reproducible results.",
+    category: "research",
+    icon: "📄",
+    iconBg: "#3b82f620",
+    tags: [["Python", "python"], ["PyTorch", "pytorch"], ["LaTeX", "latex"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/etbert-paper"
+  },
+  {
+    name: "Detection",
+    fullName: "Detection",
+    desc: "Malicious network traffic detection system using ML/DL approaches. CNN, LSTM, Transformer-based classifiers with multi-dataset support.",
+    category: "research",
+    icon: "🛡️",
+    iconBg: "#ef444420",
+    tags: [["Python", "python"], ["PyTorch", "pytorch"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/Detection"
+  },
+  {
+    name: "ARIS Web",
+    fullName: "aris-web",
+    desc: "Autonomous Research Intelligence System. Next.js pipeline that automates literature review, experiment design, and paper generation with Claude.",
+    category: "ai",
+    icon: "🧠",
+    iconBg: "#a855f720",
+    tags: [["Next.js", "nextjs"], ["TypeScript", "typescript"], ["LLM", "llm"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/aris-web"
+  },
+  {
+    name: "NCE Video Pipeline",
+    fullName: "nce-video-pipeline",
+    desc: "AI-powered video production pipeline for New Concept English. GPT script adaptation + TTS + ffmpeg + optional InfiniteTalk digital human.",
+    category: "ai",
+    icon: "🎬",
+    iconBg: "#22c55e20",
+    tags: [["Python", "python"], ["LLM", "llm"], ["FFmpeg", "default"]],
+    visibility: "public",
+    url: "https://github.com/Forlives/nce-video-pipeline"
+  },
+  {
+    name: "Relay API Hub",
+    fullName: "relay-api-hub",
+    desc: "AI API integrity checker — detect if your Claude/GPT/Gemini relay provider is secretly swapping in cheaper models.",
+    category: "tools",
+    icon: "🔍",
+    iconBg: "#f59e0b20",
+    tags: [["TypeScript", "typescript"], ["Next.js", "nextjs"]],
+    visibility: "public",
+    url: "https://github.com/Forlives/relay-api-hub"
+  },
+  {
+    name: "AI Jianghu WebUI",
+    fullName: "ai-jianghu-webui",
+    desc: "AI API Management Center — custom frontend for new-api with branded UI, usage analytics, and payment integration.",
+    category: "tools",
+    icon: "⚔️",
+    iconBg: "#ef444420",
+    tags: [["React", "react"], ["Docker", "docker"], ["Nginx", "default"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/ai-jianghu-webui"
+  },
+  {
+    name: "Quant Web",
+    fullName: "quant-web",
+    desc: "A-share quantitative trading dashboard. Real-time market data, stock pools, and interactive strategy backtesting with Recharts visualization.",
+    category: "quant",
+    icon: "📊",
+    iconBg: "#3b82f620",
+    tags: [["Next.js", "nextjs"], ["TypeScript", "typescript"], ["Tailwind", "tailwind"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/quant-web"
+  },
+  {
+    name: "Quant Lab",
+    fullName: "quant-lab",
+    desc: "A-share backtesting lab with 3 built-in strategies (MA Cross, Momentum, Mean Revert). Backtrader engine + FastAPI service.",
+    category: "quant",
+    icon: "📈",
+    iconBg: "#22c55e20",
+    tags: [["Python", "python"], ["FastAPI", "fastapi"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/quant-lab"
+  },
+  {
+    name: "Crypto Quant",
+    fullName: "crypto-quant",
+    desc: "Cryptocurrency quantitative trading — funding rate arbitrage, grid trading, DCA, adaptive strategy with Binance integration.",
+    category: "quant",
+    icon: "₿",
+    iconBg: "#f59e0b20",
+    tags: [["Python", "python"], ["Binance", "binance"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/crypto-quant"
+  },
+  {
+    name: "AI DM System",
+    fullName: "ai-dm-system",
+    desc: "AI-powered Dungeon Master for murder mystery games. Multi-platform: Next.js web + React Native app + WeChat Mini Program.",
+    category: "apps",
+    icon: "🎭",
+    iconBg: "#ec489920",
+    tags: [["Next.js", "nextjs"], ["React", "react"], ["LLM", "llm"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/ai-dm-system"
+  },
+  {
+    name: "Bacteria War",
+    fullName: "mygame",
+    desc: "Real-time HTML5 strategy game — command bacteria colonies in 3D microscopic warfare. Three.js + Supabase multiplayer.",
+    category: "games",
+    icon: "🦠",
+    iconBg: "#22c55e20",
+    tags: [["Three.js", "threejs"], ["WebGL", "webgl"], ["Supabase", "supabase"]],
+    visibility: "public",
+    url: "https://github.com/Forlives/mygame"
+  },
+  {
+    name: "Service Factory",
+    fullName: "service-factory",
+    desc: "Local life service platform — full-stack application built with Go backend and React frontend.",
+    category: "apps",
+    icon: "🏪",
+    iconBg: "#06b6d420",
+    tags: [["Go", "go"], ["React", "react"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/service-factory"
+  },
+  {
+    name: "Cursor Agent Proxy",
+    fullName: "cursor-agent-proxy",
+    desc: "Transparent reverse proxy converting Cursor gRPC protocol to standard OpenAI/Anthropic API format.",
+    category: "tools",
+    icon: "🔄",
+    iconBg: "#3b82f620",
+    tags: [["Go", "go"], ["Docker", "docker"]],
+    visibility: "private",
+    url: "https://github.com/Forlives/cursor-agent-proxy"
+  }
+];
 
-<div class="posts">
-  {% for post in paginator.posts %}
-  {% unless post.draft %}
-    <article class="post">
-      <h1>
-        <a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a>
-      </h1>
+function renderProjects(filter = 'all') {
+  const grid = document.getElementById('projects-grid');
+  const filtered = filter === 'all' ? projects : projects.filter(p => p.category === filter);
 
-      <div class="meta">
-        <span class="date">
-          {{ post.date | date: "%Y-%m-%d" }}
+  grid.innerHTML = filtered.map(p => `
+    <a class="project-card" href="${p.url}" target="_blank" rel="noopener">
+      <div class="project-header">
+        <div class="project-icon" style="background: ${p.iconBg}">${p.icon}</div>
+        <span class="project-visibility">${p.visibility}</span>
+      </div>
+      <h3>${p.name}</h3>
+      <p class="desc">${p.desc}</p>
+      <div class="project-tags">
+        ${p.tags.map(([name, cls]) => `<span class="tag tag-${cls}">${name}</span>`).join('')}
+      </div>
+      <div class="project-meta">
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          ${p.fullName}
         </span>
-
-        <ul class="tag">
-          {% for tag in post.tags %}
-          <li>
-            <a href="{{ site.url }}{{ site.baseurl }}/tags#{{ tag }}">
-              {{ tag }}
-            </a>
-          </li>
-          {% endfor %}
-        </ul>
       </div>
+    </a>
+  `).join('');
+}
 
-      <div class="entry">
-        {{ post.excerpt | truncate: 200 }}
-      </div>
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProjects(btn.dataset.filter);
+  });
+});
 
-      <a href="{{ site.baseurl }}{{ post.url }}" class="read-more">Read More</a>
-    </article>
-  {% endunless %}
-  {% endfor %}
-</div>
-
-<div class="pagination">
-  {% if paginator.previous_page %}
-    <span class="prev">
-      <a href="{{ site.baseurl }}{{ paginator.previous_page_path }}" class="prev">
-        ← 上一页
-      </a>
-    </span>
-  {% endif %}
-  {% if paginator.next_page %}
-    <span class="next">
-      <a href="{{ site.baseurl}}{{ paginator.next_page_path }}" class="next">
-        下一页 →
-      </a>
-    </span>
-  {% endif %}
-</div>
-
-<!--不算子网站访客统计-->
-<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js">
+// Initial render
+renderProjects();
 </script>
-<!-- pv的方式，单个用户连续点击n篇文章，记录n次访问量 -->
-<div align="center">
-	<span id="busuanzi_container_site_pv" style="font-family:Consolas;color:Silver;font-size:12px;">
-		View:<span id="busuanzi_value_site_pv" style="font-family:Consolas;color:Silver;font-size:12px;"></span>
-	</span>
-	<!-- uv的方式，单个用户连续点击n篇文章，只记录1次访客数 -->
-	<span id="busuanzi_container_site_uv" style="font-family:Consolas;color:Silver;font-size:12px;">
-		User:<span id="busuanzi_value_site_uv" style="font-family:Consolas;color:Silver;font-size:12px;"></span>
-	</span>
-</div>
+
+</body>
+</html>
